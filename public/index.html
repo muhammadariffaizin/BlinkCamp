@@ -24,15 +24,42 @@
     <div class="game">
         <div class="dot" id="dot"></div>
     </div>
+
+    <div class="sessionbar" hidden><div class="sessionbar-fill"></div></div>
+    <div class="sessionlabel" hidden></div>
+    <div class="reactionreadout" aria-live="polite" hidden></div>
+    <div class="overlay" aria-live="polite" hidden>
+        <p class="overlay-title"></p>
+        <p class="overlay-text"></p>
+        <div class="overlay-actions" hidden>
+            <button type="button" class="textbutton primary" id="again-button">Go again</button>
+            <button type="button" class="textbutton" id="close-session-button">Close</button>
+        </div>
+    </div>
+
     <div class="ui">
-        <div class="arrow left"></div>
-        <div class="arrow right"></div>
-        <div id="velocitytext">Speed</div>
+        <button type="button" class="arrow left" aria-label="Previous routine"></button>
+        <button type="button" class="arrow right" aria-label="Next routine"></button>
+        <label id="velocitytext" for="velocityslider">Speed</label>
         <input id="velocityslider" type="range" min="0.25" max="25" value="3" step="0.001">
-        <div id="sizetext">Size</div>
+        <label id="sizetext" for="sizeslider">Size</label>
         <input id="sizeslider" type="range" min="0.01" max="10" value="2" step="0.001">
         <div class="changeroutine">Change Routine</div>
         <div class="routinename">Routine Name</div>
+        <p class="keyhints">
+            <kbd aria-label="Left arrow"><svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" style="transform:rotate(0deg)"><path d="M10 6H2M5.5 2.5 2 6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></kbd><kbd aria-label="Right arrow"><svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" style="transform:rotate(180deg)"><path d="M10 6H2M5.5 2.5 2 6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></kbd> routine
+            <kbd aria-label="Up arrow"><svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" style="transform:rotate(90deg)"><path d="M10 6H2M5.5 2.5 2 6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></kbd><kbd aria-label="Down arrow"><svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" style="transform:rotate(270deg)"><path d="M10 6H2M5.5 2.5 2 6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></kbd> speed
+            <kbd>+</kbd><kbd>&minus;</kbd> size
+            <kbd>P</kbd> pause
+            <kbd>R</kbd> reaction mode
+            <kbd>G</kbd> guided session
+            <kbd>V</kbd> eye test
+            <kbd>S</kbd> progress
+        </p>
+        <div class="topbuttons">
+            <button type="button" class="textbutton" id="eyetest-button">Eye test</button>
+            <button type="button" class="textbutton" id="progress-button">Progress</button>
+        </div>
         <a href="https://discord.gg/Fea2vU8JFC" target="_blank">
             <img src="Assets/discord-icon.svg" class="socialicon" id="discord-icon" alt="Blinkcamp discord icon">
         </a>
@@ -40,6 +67,99 @@
             <img src="Assets/github-icon.svg" class="socialicon" id="github-icon" alt="Blinkcamp github repository icon">
         </a>
     </div>
+
+
+    <section class="eyetest" id="eyetest" aria-labelledby="eyetest-heading" hidden>
+        <h2 id="eyetest-heading" class="visually-hidden">Eye test</h2>
+
+        <div class="et-step" data-step="calibrate">
+            <h3 class="et-title">Match a bank card</h3>
+            <p class="et-text">Hold any bank card or ID card flat against the screen and drag the slider until the outline is exactly as wide as the card. This tells BlinkCamp how big your screen really is.</p>
+            <div class="et-card" aria-hidden="true"></div>
+            <label class="et-label" for="card-slider">Card width</label>
+            <input type="range" id="card-slider" min="150" max="900" step="1" value="323">
+            <p class="et-hint">Don't change the browser zoom after this, or the sizes will be off.</p>
+            <div class="et-actions">
+                <button type="button" class="textbutton primary" id="calibrate-save">Save and continue</button>
+                <button type="button" class="textbutton" data-et-cancel>Cancel</button>
+            </div>
+        </div>
+
+        <div class="et-step" data-step="setup">
+            <h3 class="et-title">How far will you sit?</h3>
+            <p class="et-text">Measure from your eyes to the screen. Farther is more accurate: about 2 metres is ideal. Use a wireless keyboard, or ask someone to press the keys for you.</p>
+            <label class="et-label" for="distance-input">Distance in centimetres</label>
+            <input type="number" id="distance-input" class="et-number" min="30" max="600" step="1" value="200" inputmode="numeric">
+            <p class="et-limit" aria-live="polite"></p>
+            <p class="et-hint">If you wear glasses or contact lenses, wear them the same way every time, so results stay comparable.</p>
+            <div class="et-actions">
+                <button type="button" class="textbutton primary" id="setup-start">Start the test</button>
+                <button type="button" class="textbutton" id="setup-recalibrate">Redo card check</button>
+                <button type="button" class="textbutton" data-et-cancel>Cancel</button>
+            </div>
+        </div>
+
+        <div class="et-step" data-step="cover">
+            <h3 class="et-title et-cover-title"></h3>
+            <p class="et-text">Keep both eyes open behind your hand. When the E appears, press the arrow key for the way its three bars point. Press Space if you can't tell.</p>
+            <div class="et-actions">
+                <button type="button" class="textbutton primary" id="cover-ready">I'm ready (Enter)</button>
+                <button type="button" class="textbutton" data-et-cancel>Cancel</button>
+            </div>
+        </div>
+
+        <div class="et-step et-run" data-step="test">
+            <p class="et-status"></p>
+            <svg class="et-e" viewBox="0 0 5 5" aria-label="Letter E" role="img">
+                <path d="M0 0h5v1H1v1h4v1H1v1h4v1H0z" fill="currentColor"/>
+            </svg>
+            <p class="et-keys"><kbd aria-label="Arrow keys">Arrows</kbd> direction &middot; <kbd>Space</kbd> can't tell &middot; <kbd>Esc</kbd> stop</p>
+        </div>
+
+        <div class="et-step" data-step="result">
+            <h3 class="et-title">Your result</h3>
+            <dl class="et-results"></dl>
+            <p class="et-text">Lower scores mean sharper vision; 0.00 is the usual "20/20". This is a home check, not a medical exam. If your vision drops or anything feels wrong, see an eye doctor.</p>
+            <div class="et-actions">
+                <button type="button" class="textbutton primary" id="result-progress">See progress</button>
+                <button type="button" class="textbutton" data-et-cancel>Done</button>
+            </div>
+        </div>
+    </section>
+
+    <aside class="progresspanel" id="progress-panel" aria-labelledby="progress-heading" hidden>
+        <header class="panel-head">
+            <h2 id="progress-heading">Your progress</h2>
+            <button type="button" class="textbutton" id="close-progress-button">Close</button>
+        </header>
+        <p class="panel-empty" hidden></p>
+        <div class="panel-body">
+            <section class="vision-section">
+                <h3>Vision <span class="muted">(eye test, last 90 days)</span></h3>
+                <p class="panel-note">Lower is sharper; 0.00 is about 20/20. Scores can shift by about a line from day to day, so watch the trend over weeks.</p>
+                <dl class="stats vision-stats"></dl>
+                <div class="chart vision-chart"></div>
+                <h3>Recent eye tests</h3>
+                <table class="runs vision-runs">
+                    <thead><tr><th scope="col">When</th><th scope="col">Eye</th><th scope="col">Score</th><th scope="col">About</th><th scope="col">Distance</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </section>
+            <section class="reaction-section">
+            <h3>Reaction speed <span class="muted">(optional reaction mode)</span></h3>
+            <p class="panel-note">How fast you catch the dot turning blue. This is not a measure of eyesight. Lower is faster.</p>
+            <dl class="stats reaction-stats"></dl>
+            <h3>Average reaction time per day <span class="muted">(last 30 days)</span></h3>
+            <div class="chart reaction-chart"></div>
+            <h3>Recent runs</h3>
+            <table class="runs reaction-runs">
+                <thead><tr><th scope="col">When</th><th scope="col">Routine</th><th scope="col">Hits</th><th scope="col">Misses</th><th scope="col">Avg</th></tr></thead>
+                <tbody></tbody>
+            </table>
+            </section>
+            <button type="button" class="textbutton danger" id="clear-history-button">Clear history</button>
+        </div>
+    </aside>
 </body>
 <script src="./app.js"></script>
 </html>
